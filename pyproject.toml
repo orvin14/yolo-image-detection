@@ -1,0 +1,9 @@
+[project]
+name = "yolo-image-detection"
+version = "0.1.0"
+description = "YOLO training and real-time detection for RPS gestures and playing cards"
+requires-python = ">=3.10"
+dependencies = ["ultralytics>=8.3", "opencv-python>=4.9", "pillow>=10"]
+
+[tool.uv]
+package = false

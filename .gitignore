@@ -1,0 +1,23 @@
+# Datasets (official and generated demo data)
+/dataset/
+/datasets/
+/demo_dataset/
+**/images/
+**/labels/
+
+# Trained weights and run artifacts
+/runs/
+*.pt
+*.onnx
+*.engine
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local IDE / OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
