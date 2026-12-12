@@ -1,49 +1,47 @@
 # YOLO: gestur RPS dan kartu remi
 
-Skrip ini melatih dua model secara terpisah dari bobot YOLO pretrained umum, lalu menyediakan inferensi webcam untuk keduanya. Jalankan dari folder proyek.
+Proyek ini memakai arsip **dataset resmi IF4073** yang sudah tersedia di `IF4073-Tugas4-Dataset`. Dataset mempunyai split train/valid/test; training hanya memakai train dan valid. Test disimpan untuk evaluasi akhir.
 
-## Setup dengan uv
+## Environment
 
-```powershell
-uv sync
-```
-
-Untuk training dengan GPU NVIDIA, pastikan PyTorch di environment memiliki dukungan CUDA. Jika perlu, install build PyTorch CUDA yang cocok dengan driver/perangkat sebelum training.
-
-## Dataset
-
-Ekstrak arsip resmi tanpa mengubah split. Contoh struktur (nama folder bisa disesuaikan):
-
-```text
-dataset/
-  rock-paper-scissors/data.yaml
-  playing-cards/data.yaml
-```
-
-Pastikan masing-masing `data.yaml` menunjuk ke train dan valid yang tersedia. Skrip memakai train untuk update bobot dan valid untuk evaluasi/pemilihan checkpoint; test tidak dipakai saat training.
-
-## Training
+Pakai venv GPU yang sudah disiapkan. Dari folder proyek di PowerShell:
 
 ```powershell
-uv run python train.py --data dataset/rock-paper-scissors/data.yaml --name rps --epochs 80 --batch 8
-uv run python train.py --data dataset/playing-cards/data.yaml --name cards --epochs 100 --batch 8
+..\.venvs\yolo-gpu\Scripts\python.exe -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA tidak tersedia')"
 ```
 
-Model terbaik ada di `runs/detect/rps/weights/best.pt` dan `runs/detect/cards/weights/best.pt`. Sesuaikan `--device cpu` bila tidak memakai GPU, atau `--device 0` untuk GPU pertama.
+## Training GPU
 
-## Bonus: webcam realtime
+Jalankan satu per satu dari folder `yolo-image-detection`:
 
 ```powershell
-uv run python detect_webcam.py --weights runs/detect/rps/weights/best.pt --camera 0 --conf 0.25
-uv run python detect_webcam.py --weights runs/detect/cards/weights/best.pt --camera 0 --conf 0.25
+..\.venvs\yolo-gpu\Scripts\python.exe train.py --data IF4073-Tugas4-Dataset/rock-paper-scissors/data.yaml --name rps --model yolo11n.pt --epochs 80 --imgsz 640 --batch 8 --device 0
+..\.venvs\yolo-gpu\Scripts\python.exe train.py --data IF4073-Tugas4-Dataset/playing-cards/data.yaml --name cards --model yolo11n.pt --epochs 100 --imgsz 640 --batch 8 --device 0
 ```
 
-Tampilan menunjukkan bounding box, kelas, confidence, dan FPS inferensi. Tekan `q` atau `Esc` untuk keluar. FPS hanya mencakup inferensi YOLO per frame, bukan klaim benchmark end-to-end.
+Best weights tersimpan di `runs/detect/rps/weights/best.pt` dan `runs/detect/cards/weights/best.pt`. Kurangi batch jika GPU kehabisan memori. Periksa log Ultralytics untuk memastikan perangkat yang dipilih adalah GPU.
 
-## Catatan evaluasi tugas
+## GUI dan webcam realtime
 
-## GUI utama
+```powershell
+..\.venvs\yolo-gpu\Scripts\python.exe gui.py
+```
 
-Jalankan `uv run python gui.py`. GUI memungkinkan memilih RPS atau kartu, memilih bobot, mengatur confidence threshold, membuka citra tunggal dengan hasil dan waktu proses, serta memulai/menghentikan webcam. Bobot default dicari di `runs/detect/rps/weights/best.pt` dan `runs/detect/cards/weights/best.pt`; tombol **Pilih…** dapat digunakan jika file berada di lokasi lain.
+GUI menyediakan pemilihan RPS/kartu, bobot, confidence threshold, inferensi gambar tunggal dengan bounding box/label/confidence/waktu proses, serta webcam. Bobot default menunjuk ke model resmi hasil training di atas. Bila Tcl/Tk belum ditemukan pada instalasi Python, set `TCL_LIBRARY` dan `TK_LIBRARY` sesuai instruksi yang sudah dibahas, atau jalankan skrip webcam mandiri:
 
-Untuk laporan, evaluasi **test set resmi** setelah model final dipilih. Gunakan `yolo val model=runs/detect/rps/weights/best.pt data=... split=test` (ulangi untuk kartu) guna memperoleh mAP50 dan mAP50–95. Accuracy/macro F1 kelas per citra perlu dihitung terpisah: ambil deteksi ber-confidence tertinggi per citra dan hitung deteksi kosong sebagai salah. Jangan gunakan nama file atau anotasi test sebagai masukan prediksi.
+```powershell
+..\.venvs\yolo-gpu\Scripts\python.exe detect_webcam.py --weights runs/detect/rps/weights/best.pt --camera 0 --conf 0.25
+..\.venvs\yolo-gpu\Scripts\python.exe detect_webcam.py --weights runs/detect/cards/weights/best.pt --camera 0 --conf 0.25
+```
+
+## Evaluasi
+
+Evaluasi mAP pada test set resmi setelah checkpoint dipilih dari validasi:
+
+```powershell
+..\.venvs\yolo-gpu\Scripts\yolo.exe val model=runs/detect/rps/weights/best.pt data=IF4073-Tugas4-Dataset/rock-paper-scissors/data.yaml split=test device=0
+..\.venvs\yolo-gpu\Scripts\yolo.exe val model=runs/detect/cards/weights/best.pt data=IF4073-Tugas4-Dataset/playing-cards/data.yaml split=test device=0
+```
+
+Untuk accuracy/macro F1 per citra, gunakan satu deteksi ber-confidence tertinggi; deteksi kosong dihitung salah. Jangan memakai nama file atau anotasi test untuk membentuk prediksi.
+
