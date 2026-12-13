@@ -8,7 +8,6 @@
 
 # Trained weights and run artifacts
 /runs/
-*.pt
 *.onnx
 *.engine
 
