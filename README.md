@@ -9,7 +9,7 @@ Proyek ini memakai arsip **dataset resmi IF4073** di `IF4073-Tugas4-Dataset` (sp
 - **Python**: `>= 3.10` (teruji pada CPython 3.12)
 - **Library utama**: `opencv-python`, `numpy`, `scikit-image`, `scikit-learn`, `joblib`, `pyyaml`, `matplotlib`, `pillow`, `ultralytics`
 - **Model**:
-  - Metode klasik RPS: Viola-Jones (supresi wajah) + segmentasi kulit + multi-scale HOG & LBP + SVM (`models/classic_rps.joblib`)
+  - Metode klasik RPS: segmentasi kulit (YCrCb + HSV) + multi-scale HOG & LBP + SVM (`models/classic_rps.joblib`)
   - Metode klasik kartu remi: deteksi kontur & warp perspektif + HOG (sudut & kartu penuh) + fitur warna tinta + template matching sudut (NCC) + SVM (`models/classic_cards.joblib`)
   - Deep learning: pretrained `yolo11n.pt` di-fine-tune menjadi `model/rps/best.pt` dan `model/cards/best.pt`
 
